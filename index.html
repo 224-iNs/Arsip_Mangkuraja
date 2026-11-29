@@ -121,13 +121,13 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
   .card{padding:14px}
   .row{flex-wrap:wrap;gap:8px 10px}
   .row .info{flex:1 1 calc(100% - 64px);min-width:0}
-  .row>button{flex:1 1 90px;min-height:40px}
+  .row>button{flex:1 1 66px;min-height:40px;padding:8px 4px}
   .hero{padding:14px}.hero h2{font-size:17px}.hero .big{font-size:28px}
   .years{grid-template-columns:repeat(3,1fr);gap:8px}.yr{padding:10px}.yr b{font-size:18px}.yr span{font-size:11.5px}
   .chead input{max-width:none!important;width:100%}
   .cgrid{grid-template-columns:repeat(2,1fr);gap:10px}
   .cb{padding:8px}.cb .nm{font-size:13px}
-  .cact{flex-wrap:wrap}.cact .pri{flex:1 1 100%;order:-1}.cact button{min-height:36px}
+  .cact{flex-wrap:wrap}.cact .pri{flex:1 1 100%;order:-1}.cact button{min-height:36px;padding:6px 2px;font-size:12px}
   .modal{padding:8px}.mbox{max-height:96vh}.mbody iframe{height:58vh}
   .mfoot button{flex:1;min-height:42px}
   .pri{min-height:42px}
@@ -149,7 +149,7 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 
 <section id="dash" class="hide">
   <div class="marq hide" id="marq"><div class="marq-t" id="marqt"></div></div>
-  <div class="top"><div class="tl"><div class="av" id="av"></div><div><h1 id="title"></h1><div class="wd" id="wd"></div></div></div><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
+  <div class="top"><div class="tl"><div class="av" id="av"></div><div><h1 id="title"></h1></div></div><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
   <div class="navtabs"><button class="nt" id="nt-dok" aria-selected="true">📄 Dokumen</button><button class="nt" id="nt-cert" aria-selected="false">🎓 Sertifikat</button></div>
   <div id="vdok">
   <div class="stats">
@@ -193,6 +193,18 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
   </div>
 </section>
 </main>
+<div id="emodal" class="modal hide" role="dialog" aria-modal="true">
+  <div class="mbox" style="max-width:420px">
+    <div class="mhead"><div class="nm">Ubah nama file</div></div>
+    <div style="padding:14px 16px">
+      <label for="enama" style="margin-top:0">Nama baru</label>
+      <input type="text" id="enama" maxlength="120" autocomplete="off">
+      <div class="meta" id="eext" style="margin-top:6px"></div>
+      <div id="emsg" style="min-height:18px;font-size:13px;color:var(--dg);margin-top:6px"></div>
+    </div>
+    <div class="mfoot"><button class="ghost" id="ecancel">Batal</button><button class="pri" id="esave">Simpan</button></div>
+  </div>
+</div>
 <div id="modal" class="modal hide" role="dialog" aria-modal="true">
   <div class="mbox">
     <div class="mhead"><div class="nm" id="mnm"></div><div class="meta" id="mmeta"></div></div>
@@ -204,7 +216,7 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
 <script>
 (function(){
 var API_URL="https://script.google.com/macros/s/AKfycbxnKIfRTlIoVdI4iQK3H6oum3AcxDMMrAiMPyZxUBsD6snY28Laz-3OFvm1Byo66t1bMQ/exec";
-var USERS=[{id:"indra",name:"Indra"},{id:"dedy",name:"Dedy",marq:'Dedy Irawan "199008112025211041"'}];
+var USERS=[{id:"indra",name:"Indra"},{id:"dedy",name:"Dedy",title:"Dedy Irawan",marq:'Dedy Irawan "199008112025211041"'}];
 var sel="indra",cur=null,pw="",docs=[],logs=[],qTimer=null,thumbCache={};
 var $=function(i){return document.getElementById(i)};
 function nameOf(id){return USERS.filter(function(u){return u.id===id})[0].name}
@@ -239,10 +251,9 @@ async function go(){
 function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
   $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("dok");
-  $("title").textContent="Drive "+nameOf(cur);
-  var uu=USERS.filter(function(x){return x.id===cur})[0];
+    var uu=USERS.filter(function(x){return x.id===cur})[0];
   $("av").textContent=uu.name.charAt(0);
-  $("wd").textContent="Halo, "+uu.name+" · "+new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("title").textContent=uu.title||("Drive "+uu.name);
   var mq=$("marq");mq.classList.toggle("hide",!uu.marq);
   if(uu.marq){var mt=$("marqt");mt.textContent="";var gtxt=(uu.marq+"   ✦   ").repeat(4);for(var k=0;k<2;k++)mt.appendChild(el("span",null,gtxt))}$("q").value="";$("msg").textContent="";
   $("list").textContent="Memuat...";refresh();
@@ -299,9 +310,10 @@ function renderList(){
     var i=el("div","info");i.appendChild(el("div","nm",d.nama));
     i.appendChild(el("div","meta",d.filename+" · "+fmtSize(d.size||0)+" · "+fmtDT(d.t)));
     var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v)};
+    var ed=el("button","ghost","Edit");ed.onclick=function(){editDoc(d,"")};
     var b=el("button","pri","Download");b.onclick=function(){download(d,b)};
     var x=el("button","ghost red","Hapus");x.onclick=function(){remove(d)};
-    r.appendChild(i);r.appendChild(v);r.appendChild(b);r.appendChild(x);l.appendChild(r);
+    r.appendChild(i);r.appendChild(v);r.appendChild(ed);r.appendChild(b);r.appendChild(x);l.appendChild(r);
   });
 }
 function logSearch(v){api({action:"log",type:"Cari",text:v}).then(function(){return api({action:"history"})}).then(function(r){logs=r.logs;renderLogs();renderChips();renderStats()}).catch(function(){})}
@@ -428,9 +440,10 @@ function renderCert(){
     var b=el("div","cb");b.appendChild(el("div","nm",d.nama));b.appendChild(el("div","meta",fmtSize(d.size||0)+" · "+fmtDT(d.t)));
     var a=el("div","cact");
     var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v,"s")};
+    var ed=el("button","ghost","Edit");ed.onclick=function(){editDoc(d,"s")};
     var dl=el("button","pri","Download");dl.onclick=function(){download(d,dl,"s")};
     var x=el("button","ghost red","Hapus");x.onclick=function(){removeCert(d)};
-    a.appendChild(v);a.appendChild(dl);a.appendChild(x);b.appendChild(a);c.appendChild(t);c.appendChild(b);g.appendChild(c);
+    a.appendChild(v);a.appendChild(ed);a.appendChild(dl);a.appendChild(x);b.appendChild(a);c.appendChild(t);c.appendChild(b);g.appendChild(c);
   });
 }
 async function uploadCert(){
@@ -456,10 +469,34 @@ $("nt-dok").onclick=function(){showView("dok")};
 $("nt-cert").onclick=function(){showView("cert")};
 $("cq").oninput=renderCert;$("cup").onclick=uploadCert;
 $("cfile").onchange=function(){var n=this.files.length;$("cfcount").textContent=n?n+" file dipilih. Nama diambil dari nama file.":"Bisa banyak file sekaligus. Nama diambil dari nama file."};
+var editing=null;
+function closeEdit(){$("emodal").classList.add("hide");editing=null}
+function editDoc(d,cat){
+  editing={d:d,cat:cat};
+  var m=/(\.[^.\/]+)$/.exec(d.filename||"");
+  $("enama").value=d.nama;$("emsg").textContent="";
+  $("eext").textContent=m?"Ekstensi file ("+m[1]+") tetap dipertahankan.":"";
+  $("emodal").classList.remove("hide");$("enama").focus();$("enama").select();
+}
+async function saveEdit(){
+  if(!editing)return;var nama=$("enama").value.trim(),b=$("esave");
+  if(!nama){$("emsg").textContent="Nama tidak boleh kosong.";return}
+  if(nama===editing.d.nama){closeEdit();return}
+  b.disabled=true;$("emsg").textContent="";
+  try{
+    await A({action:"rename",id:editing.d.id,nama:nama},editing.cat);
+    var c=editing.cat;closeEdit();
+    if(c)await loadCert();else await refresh();
+  }catch(e){$("emsg").textContent="Gagal: "+e.message}
+  b.disabled=false;
+}
+$("esave").onclick=saveEdit;$("ecancel").onclick=closeEdit;
+$("emodal").onclick=function(e){if(e.target===$("emodal"))closeEdit()};
+$("enama").onkeydown=function(e){if(e.key==="Enter")saveEdit()};
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
 $("mclose").onclick=closePreview;
 $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
-document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closePreview();closeEdit()}});
 $("mdl").onclick=function(){if(pvDoc)download(pvDoc,$("mdl"),pvCat)};
 $("lockbtn").onclick=lock;$("up").onclick=upload;
 $("file").onchange=function(){var n=this.files.length;$("fcount").textContent=n?n+" file dipilih. Nama dokumen diambil dari nama file.":"Nama dokumen otomatis diambil dari nama file."};
