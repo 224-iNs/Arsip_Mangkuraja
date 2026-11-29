@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arsip Dokumen</title>
 <style>
-:root{--bg:#f3f5f8;--card:#fff;--tx:#1c2430;--mut:#6b7686;--bd:#e0e4ea;--ac:#2563eb;--act:#fff;--dg:#dc2626;--ok:#16a34a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f3f5f8;--card:#fff;--tx:#1c2430;--mut:#6b7686;--bd:#e0e4ea;--ac:#2563eb;--act:#fff;--dg:#dc2626;--ok:#16a34a;--hero:linear-gradient(135deg,#2563eb,#7c3aed);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151a;--card:#1c2129;--tx:#e8ecf2;--mut:#93a0b1;--bd:#2b323c;--ac:#5b8def;--act:#0b1220;--dg:#f87171;--ok:#4ade80;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#12151a;--card:#1c2129;--tx:#e8ecf2;--mut:#93a0b1;--bd:#2b323c;--ac:#5b8def;--act:#0b1220;--dg:#f87171;--ok:#4ade80;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);background-image:var(--bgimg,none);background-attachment:fixed;color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:980px;margin:0 auto;padding:18px 16px 48px}
 h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 12px}
 .hide{display:none!important}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(30,60,90,.06)}
 input[type=text],input[type=search],input[type=password]{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 input[type=file]{width:100%;color:var(--mut)}
 label{display:block;font-weight:600;font-size:13px;margin:12px 0 4px}
@@ -32,10 +32,14 @@ button:disabled{opacity:.5;cursor:default}
 .who button[aria-pressed="true"]{background:var(--ac);color:var(--act);border-color:var(--ac)}
 #lockmsg,#msg{min-height:20px;font-size:13px;color:var(--mut);margin-top:8px}
 /* dash */
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;padding:14px 16px;border-radius:16px;background:var(--hero);box-shadow:0 8px 22px rgba(30,60,90,.15)}
+.top h1{color:#fff;font-size:20px}.top .ghost{color:#fff;border-color:rgba(255,255,255,.55)}
+.tl{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
+.wd{font-size:12.5px;color:rgba(255,255,255,.88)}
 .top .r{display:flex;gap:8px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.stat{padding:12px 14px}.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12.5px}
+.stat{padding:12px 14px;border-top:3px solid var(--ac)}.stat b{display:block;font-size:22px;color:var(--ac)}.stat span{color:var(--mut);font-size:12.5px}
 .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;align-items:start}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.stats b{font-size:18px}}
 .col{display:flex;flex-direction:column;gap:14px}
@@ -67,7 +71,7 @@ button:disabled{opacity:.5;cursor:default}
 .navtabs{display:flex;gap:8px;margin-bottom:14px}
 .nt{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font-weight:600}
 .nt[aria-selected="true"]{background:var(--ac);color:var(--act);border-color:var(--ac)}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:16px;margin-bottom:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:16px;margin-bottom:14px;background:var(--hero);color:#fff}
 .hero h2{font-size:19px;margin:0 0 2px}.hero .meta{color:rgba(255,255,255,.85)}
 .hero .big{font-size:36px;font-weight:800;text-align:right;line-height:1}.hero .big small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:4px}
 .years{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:14px}
@@ -82,6 +86,20 @@ button:disabled{opacity:.5;cursor:default}
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cb{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.cb .nm{font-size:13.5px}
 .cact{display:flex;gap:6px;margin-top:auto}.cact button{flex:1;padding:6px 4px;font-size:12.5px}
+
+.row,.cc,.yr,.pri,.ghost{transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.row:hover{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.cc:hover,.yr:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,60,90,.12)}
+.pri:hover{filter:brightness(1.07)}
+.marq{overflow:hidden;white-space:nowrap;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--ac);padding:9px 0;margin-bottom:10px;font-weight:700;letter-spacing:.2px;box-shadow:0 4px 14px rgba(30,60,90,.07)}
+.marq-t{display:inline-block;white-space:pre;animation:mq 26s linear infinite}
+.marq:hover .marq-t{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.marq{white-space:normal;text-align:center;padding:9px 12px}.marq-t{animation:none;white-space:normal}.marq-t span+span{display:none}}
+/* tema hijau pastel untuk Dedy */
+:root[data-user="dedy"]{--bg:#e4f4e8;--card:#fbfffb;--bd:#c9e5cf;--tx:#1d3326;--mut:#5b7a66;--ac:#3c9a5d;--act:#fff;--hero:linear-gradient(135deg,#3fa566,#8fd6a6);--bgimg:radial-gradient(circle at 8% 0%,#cdeed5 0,transparent 42%),radial-gradient(circle at 100% 25%,#eefadf 0,transparent 38%)}
+@media (prefers-color-scheme:dark){:root[data-user="dedy"]:not([data-theme="light"]){--bg:#0f1a13;--card:#16231b;--bd:#27392d;--tx:#e6f3ea;--mut:#8fae98;--ac:#6fcf8c;--act:#0a1a10;--hero:linear-gradient(135deg,#1f6b3f,#3f9b62);--bgimg:radial-gradient(circle at 8% 0%,#1a3524 0,transparent 42%),radial-gradient(circle at 100% 25%,#17301f 0,transparent 38%)}}
+:root[data-user="dedy"][data-theme="dark"]{--bg:#0f1a13;--card:#16231b;--bd:#27392d;--tx:#e6f3ea;--mut:#8fae98;--ac:#6fcf8c;--act:#0a1a10;--hero:linear-gradient(135deg,#1f6b3f,#3f9b62)}
 </style>
 </head>
 <body>
@@ -97,7 +115,8 @@ button:disabled{opacity:.5;cursor:default}
 </section>
 
 <section id="dash" class="hide">
-  <div class="top"><h1 id="title"></h1><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
+  <div class="marq hide" id="marq"><div class="marq-t" id="marqt"></div></div>
+  <div class="top"><div class="tl"><div class="av" id="av"></div><div><h1 id="title"></h1><div class="wd" id="wd"></div></div></div><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
   <div class="navtabs"><button class="nt" id="nt-dok" aria-selected="true">📄 Dokumen</button><button class="nt" id="nt-cert" aria-selected="false">🎓 Sertifikat</button></div>
   <div id="vdok">
   <div class="stats">
@@ -153,7 +172,7 @@ button:disabled{opacity:.5;cursor:default}
 <script>
 (function(){
 var API_URL="https://script.google.com/macros/s/AKfycbxnKIfRTlIoVdI4iQK3H6oum3AcxDMMrAiMPyZxUBsD6snY28Laz-3OFvm1Byo66t1bMQ/exec";
-var USERS=[{id:"indra",name:"Indra"},{id:"dedy",name:"Dedy"}];
+var USERS=[{id:"indra",name:"Indra"},{id:"dedy",name:"Dedy",marq:'Dedy Irawan "199008112025211041"'}];
 var sel="indra",cur=null,pw="",docs=[],logs=[],qTimer=null,thumbCache={};
 var $=function(i){return document.getElementById(i)};
 function nameOf(id){return USERS.filter(function(u){return u.id===id})[0].name}
@@ -170,6 +189,7 @@ async function api(body){
 }
 
 function renderWho(){
+  document.documentElement.setAttribute("data-user",sel);
   var w=$("who");w.textContent="";
   USERS.forEach(function(u){
     var b=el("button",null,u.name);b.setAttribute("aria-pressed",u.id===sel);
@@ -187,7 +207,12 @@ async function go(){
 function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
   $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("dok");
-  $("title").textContent="Drive "+nameOf(cur);$("q").value="";$("msg").textContent="";
+  $("title").textContent="Drive "+nameOf(cur);
+  var uu=USERS.filter(function(x){return x.id===cur})[0];
+  $("av").textContent=uu.name.charAt(0);
+  $("wd").textContent="Halo, "+uu.name+" · "+new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  var mq=$("marq");mq.classList.toggle("hide",!uu.marq);
+  if(uu.marq){var mt=$("marqt");mt.textContent="";var gtxt=(uu.marq+"   ✦   ").repeat(4);for(var k=0;k<2;k++)mt.appendChild(el("span",null,gtxt))}$("q").value="";$("msg").textContent="";
   $("list").textContent="Memuat...";refresh();
 }
 async function refresh(){
