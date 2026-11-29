@@ -52,6 +52,15 @@ button:disabled{opacity:.5;cursor:default}
 .tag{flex:none;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--bg);color:var(--mut);height:20px;margin-top:1px}
 .tag.Unduh{color:var(--ok)}.tag.Upload{color:var(--ac)}.tag.Hapus{color:var(--dg)}
 .note{color:var(--mut);font-size:12px;margin-top:14px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{padding:14px 16px;border-bottom:1px solid var(--bd)}
+.mbody{flex:1;overflow:auto;padding:12px;display:grid;place-items:center;min-height:180px;background:var(--bg)}
+.mbody img{max-width:100%;max-height:62vh;border-radius:8px}
+.mbody iframe{width:100%;height:62vh;border:0;background:#fff}
+.mbody pre{width:100%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;align-self:start}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -95,6 +104,13 @@ button:disabled{opacity:.5;cursor:default}
   </div>
 </section>
 </main>
+<div id="modal" class="modal hide" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <div class="mhead"><div class="nm" id="mnm"></div><div class="meta" id="mmeta"></div></div>
+    <div class="mbody" id="mbody"></div>
+    <div class="mfoot"><button class="ghost" id="mclose">Tutup</button><button class="pri" id="mdl">Download</button></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -173,9 +189,10 @@ function renderList(){
     var r=el("div","row");r.appendChild(el("div","ic",ext(d.filename)));
     var i=el("div","info");i.appendChild(el("div","nm",d.nama));
     i.appendChild(el("div","meta",d.filename+" · "+fmtSize(d.size||0)+" · "+fmtDT(d.t)));
+    var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v)};
     var b=el("button","pri","Download");b.onclick=function(){download(d,b)};
     var x=el("button","ghost red","Hapus");x.onclick=function(){remove(d)};
-    r.appendChild(i);r.appendChild(b);r.appendChild(x);l.appendChild(r);
+    r.appendChild(i);r.appendChild(v);r.appendChild(b);r.appendChild(x);l.appendChild(r);
   });
 }
 function logSearch(v){api({action:"log",type:"Cari",text:v}).then(function(){return api({action:"history"})}).then(function(r){logs=r.logs;renderLogs();renderChips();renderStats()}).catch(function(){})}
@@ -190,6 +207,26 @@ async function download(d,btn){
     setTimeout(function(){URL.revokeObjectURL(a.href)},10000);
     api({action:"history"}).then(function(r){logs=r.logs;renderLogs();renderStats()}).catch(function(){});
   }catch(e){$("msg").textContent="Download gagal: "+e.message}
+  btn.disabled=false;btn.textContent=old;
+}
+var pvUrl=null,pvDoc=null;
+function closePreview(){$("modal").classList.add("hide");$("mbody").textContent="";if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}pvDoc=null}
+async function preview(d,btn){
+  btn.disabled=true;var old=btn.textContent;btn.textContent="...";
+  try{
+    var j=await api({action:"preview",id:d.id});
+    var bin=atob(j.data),u8=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    var blob=new Blob([u8],{type:j.mime});
+    closePreview();pvDoc=d;
+    $("mnm").textContent=d.nama;$("mmeta").textContent=j.name+" · "+fmtSize(d.size||0);
+    var body=$("mbody"),mt=j.mime||"";
+    if(mt.indexOf("image/")===0){pvUrl=URL.createObjectURL(blob);var im=document.createElement("img");im.src=pvUrl;im.alt=d.nama;body.appendChild(im)}
+    else if(mt==="application/pdf"){pvUrl=URL.createObjectURL(blob);var fr=document.createElement("iframe");fr.src=pvUrl;fr.title=d.nama;body.appendChild(fr)}
+    else if(mt.indexOf("text/")===0||mt==="application/json"){var pre=el("pre",null,(await blob.text()).slice(0,20000));body.appendChild(pre)}
+    else body.appendChild(el("div","empty","Jenis file ini tidak bisa dipratinjau. Silakan download untuk membukanya."));
+    $("modal").classList.remove("hide");
+  }catch(e){$("msg").textContent="Gagal membuka: "+e.message}
   btn.disabled=false;btn.textContent=old;
 }
 function toB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("Gagal membaca file"))};r.readAsDataURL(f)})}
@@ -210,6 +247,10 @@ async function remove(d){
   try{await api({action:"delete",id:d.id});await refresh()}catch(e){$("msg").textContent="Gagal menghapus: "+e.message}
 }
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
+$("mclose").onclick=closePreview;
+$("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview()});
+$("mdl").onclick=function(){if(pvDoc)download(pvDoc,$("mdl"))};
 $("lockbtn").onclick=lock;$("up").onclick=upload;
 $("q").oninput=function(){renderList();clearTimeout(qTimer);qTimer=setTimeout(function(){var v=$("q").value.trim();if(v.length>=2)logSearch(v)},1500)};
 renderWho();
