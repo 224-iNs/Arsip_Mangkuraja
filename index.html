@@ -63,6 +63,25 @@ button:disabled{opacity:.5;cursor:default}
 .mbody iframe{width:100%;height:62vh;border:0;background:#fff}
 .mbody pre{width:100%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;align-self:start}
 .mfoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--bd)}
+
+.navtabs{display:flex;gap:8px;margin-bottom:14px}
+.nt{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font-weight:600}
+.nt[aria-selected="true"]{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:16px;margin-bottom:14px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.hero h2{font-size:19px;margin:0 0 2px}.hero .meta{color:rgba(255,255,255,.85)}
+.hero .big{font-size:36px;font-weight:800;text-align:right;line-height:1}.hero .big small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:4px}
+.years{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:14px}
+.yr{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px;text-align:left}
+.yr b{display:block;font-size:21px}.yr span{color:var(--mut);font-size:12.5px}
+.yr[aria-pressed="true"]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.yr.add{border-style:dashed;color:var(--mut);display:grid;place-items:center;text-align:center;font-weight:600}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.chead h2{margin:0}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.cc{border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.cth{aspect-ratio:4/3;background:#fff;display:grid;place-items:center;font-weight:700;color:#6b7686;cursor:pointer;overflow:hidden}
+.cth img{width:100%;height:100%;object-fit:cover;display:block}
+.cb{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}.cb .nm{font-size:13.5px}
+.cact{display:flex;gap:6px;margin-top:auto}.cact button{flex:1;padding:6px 4px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -79,6 +98,8 @@ button:disabled{opacity:.5;cursor:default}
 
 <section id="dash" class="hide">
   <div class="top"><h1 id="title"></h1><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
+  <div class="navtabs"><button class="nt" id="nt-dok" aria-selected="true">📄 Dokumen</button><button class="nt" id="nt-cert" aria-selected="false">🎓 Sertifikat</button></div>
+  <div id="vdok">
   <div class="stats">
     <div class="card stat"><b id="s1">0</b><span>Dokumen</span></div>
     <div class="card stat"><b id="s2">0 B</b><span>Total ukuran</span></div>
@@ -102,6 +123,22 @@ button:disabled{opacity:.5;cursor:default}
       </div>
     </div>
     <div class="card"><h2>Riwayat</h2><div id="logs"></div></div>
+  </div>
+  </div>
+  <div id="vcert" class="hide">
+    <div class="hero"><div><h2>🎓 Sertifikat</h2><div class="meta">Pilih tahun, lalu lihat atau upload sertifikat.</div></div><div class="big"><span id="ctotal">0</span><small>total sertifikat</small></div></div>
+    <div class="years" id="years"></div>
+    <div class="card">
+      <div class="chead"><h2 id="ctitle">Sertifikat</h2><input type="search" id="cq" placeholder="Cari sertifikat..." style="max-width:240px"></div>
+      <div class="cgrid" id="cgrid"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2 id="cuptitle">Upload sertifikat</h2>
+      <input type="file" id="cfile" multiple accept="image/*,application/pdf">
+      <div class="meta" id="cfcount" style="margin-top:6px">Bisa banyak file sekaligus. Nama diambil dari nama file.</div>
+      <div style="margin-top:12px"><button class="pri" id="cup">Upload</button></div>
+      <div id="cmsg"></div>
+    </div>
   </div>
 </section>
 </main>
@@ -147,9 +184,9 @@ async function go(){
   catch(e){cur=null;pw="";m.textContent=e.message}
   b.disabled=false;
 }
-function lock(){cur=null;pw="";thumbCache={};docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
+function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
-  $("lock").classList.add("hide");$("dash").classList.remove("hide");
+  $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("dok");
   $("title").textContent="Drive "+nameOf(cur);$("q").value="";$("msg").textContent="";
   $("list").textContent="Memuat...";refresh();
 }
@@ -211,10 +248,10 @@ function renderList(){
   });
 }
 function logSearch(v){api({action:"log",type:"Cari",text:v}).then(function(){return api({action:"history"})}).then(function(r){logs=r.logs;renderLogs();renderChips();renderStats()}).catch(function(){})}
-async function download(d,btn){
+async function download(d,btn,cat){
   btn.disabled=true;var old=btn.textContent;btn.textContent="...";
   try{
-    var j=await api({action:"download",id:d.id});
+    var j=await A({action:"download",id:d.id},cat);
     var bin=atob(j.data),u8=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([u8],{type:j.mime}));
@@ -224,16 +261,16 @@ async function download(d,btn){
   }catch(e){$("msg").textContent="Download gagal: "+e.message}
   btn.disabled=false;btn.textContent=old;
 }
-var pvUrl=null,pvDoc=null;
+var pvUrl=null,pvDoc=null,pvCat=null;
 function closePreview(){$("modal").classList.add("hide");$("mbody").textContent="";if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}pvDoc=null}
-async function preview(d,btn){
+async function preview(d,btn,cat){
   btn.disabled=true;var old=btn.textContent;btn.textContent="...";
   try{
-    var j=await api({action:"preview",id:d.id});
+    var j=await A({action:"preview",id:d.id},cat);
     var bin=atob(j.data),u8=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
     var blob=new Blob([u8],{type:j.mime});
-    closePreview();pvDoc=d;
+    closePreview();pvDoc=d;pvCat=cat;
     $("mnm").textContent=d.nama;$("mmeta").textContent=j.name+" · "+fmtSize(d.size||0);
     var body=$("mbody"),mt=j.mime||"";
     if(mt.indexOf("image/")===0){pvUrl=URL.createObjectURL(blob);var im=document.createElement("img");im.src=pvUrl;im.alt=d.nama;body.appendChild(im)}
@@ -265,11 +302,108 @@ async function remove(d){
   if(!confirm("Hapus \""+d.nama+"\"?"))return;
   try{await api({action:"delete",id:d.id});await refresh()}catch(e){$("msg").textContent="Gagal menghapus: "+e.message}
 }
+var view="dok",certYear=null,certDocs=[],certCounts={},extraYears=[];
+function capi(body){return api(Object.assign({cat:"sertifikat",year:certYear},body))}
+function A(body,cat){return cat?capi(body):api(body)}
+function reloadLogs(){api({action:"history"}).then(function(r){logs=r.logs;renderLogs();renderStats()}).catch(function(){})}
+function yearList(){
+  var s={"2025":1,"2026":1,"2027":1};
+  Object.keys(certCounts).forEach(function(k){s[k]=1});
+  extraYears.forEach(function(k){s[k]=1});
+  return Object.keys(s).sort();
+}
+function showView(v){
+  view=v;$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
+  $("nt-dok").setAttribute("aria-selected",v==="dok");$("nt-cert").setAttribute("aria-selected",v==="cert");
+  if(v==="cert"&&cur){
+    if(!certYear){var y=String(new Date().getFullYear());certYear=yearList().indexOf(y)>-1?y:yearList()[0]}
+    renderYears();loadCertYears();loadCert();
+  }
+}
+async function loadCertYears(){
+  try{var r=await api({action:"cert_years"});r.years.forEach(function(y){if(y.year!==certYear||!(y.year in certCounts))certCounts[y.year]=y.count});renderYears()}catch(e){}
+}
+function renderYears(){
+  var g=$("years");g.textContent="";var tot=0;
+  yearList().forEach(function(y){
+    var n=certCounts[y]||0;tot+=n;
+    var b=el("button","yr");b.setAttribute("aria-pressed",y===certYear);
+    b.appendChild(el("b",null,y));b.appendChild(el("span",null,n+" sertifikat"));
+    b.onclick=function(){certYear=y;$("cq").value="";renderYears();loadCert()};g.appendChild(b);
+  });
+  var a=el("button","yr add","+ Tahun");
+  a.onclick=function(){
+    var v=prompt("Tahun baru (mis. 2028):");if(!v)return;v=v.trim();
+    if(!/^20\d{2}$/.test(v)){alert("Masukkan tahun 4 digit, mis. 2028.");return}
+    if(extraYears.indexOf(v)<0)extraYears.push(v);certYear=v;renderYears();loadCert();
+  };
+  g.appendChild(a);$("ctotal").textContent=tot;
+}
+async function loadCert(){
+  var y=certYear;$("cgrid").textContent="Memuat...";$("cmsg").textContent="";
+  try{var r=await capi({action:"list"});if(y!==certYear)return;certDocs=r.files;certCounts[y]=certDocs.length}
+  catch(e){if(y!==certYear)return;certDocs=[];$("cmsg").textContent=e.message}
+  renderCert();renderYears();loadCertThumbs();
+}
+async function loadCertThumbs(){
+  var y=certYear;
+  var need=certDocs.filter(function(d){return !(d.id in thumbCache)}).map(function(d){return d.id});
+  for(var i=0;i<need.length;i+=6){
+    if(!cur||y!==certYear)return;var ids=need.slice(i,i+6);
+    try{
+      var r=await capi({action:"thumbs",ids:ids});
+      ids.forEach(function(id){thumbCache[id]=null});
+      r.thumbs.forEach(function(t){thumbCache[t.id]="data:"+t.mime+";base64,"+t.data});
+      if(cur&&y===certYear)renderCert();
+    }catch(e){return}
+  }
+}
+function renderCert(){
+  $("ctitle").textContent="Sertifikat "+certYear+" ("+certDocs.length+")";
+  $("cuptitle").textContent="Upload sertifikat tahun "+certYear;
+  var g=$("cgrid"),q=$("cq").value.trim().toLowerCase();g.textContent="";
+  var items=certDocs.filter(function(d){return !q||(d.nama+" "+d.filename).toLowerCase().indexOf(q)>-1});
+  if(!items.length){var e=el("div","empty",certDocs.length?"Tidak ada hasil.":"Belum ada sertifikat tahun "+certYear+". Upload di bawah.");e.style.gridColumn="1/-1";g.appendChild(e);return}
+  items.forEach(function(d){
+    var c=el("div","cc"),t=el("div","cth",thumbCache[d.id]?"":ext(d.filename));
+    if(thumbCache[d.id]){var im=document.createElement("img");im.src=thumbCache[d.id];im.alt="";t.appendChild(im)}
+    t.onclick=function(){preview(d,{},"s")};
+    var b=el("div","cb");b.appendChild(el("div","nm",d.nama));b.appendChild(el("div","meta",fmtSize(d.size||0)+" · "+fmtDT(d.t)));
+    var a=el("div","cact");
+    var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v,"s")};
+    var dl=el("button","pri","Download");dl.onclick=function(){download(d,dl,"s")};
+    var x=el("button","ghost red","Hapus");x.onclick=function(){removeCert(d)};
+    a.appendChild(v);a.appendChild(dl);a.appendChild(x);b.appendChild(a);c.appendChild(t);c.appendChild(b);g.appendChild(c);
+  });
+}
+async function uploadCert(){
+  var files=Array.prototype.slice.call($("cfile").files),m=$("cmsg"),b=$("cup"),y=certYear;
+  if(!files.length){m.textContent="Pilih minimal satu file.";return}
+  b.disabled=true;var ok=0,fail=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    m.textContent="Mengunggah "+(i+1)+" dari "+files.length+": "+f.name+"...";
+    if(f.size>15*1048576){fail.push(f.name+" (lebih dari 15 MB)");continue}
+    try{await api({action:"upload",cat:"sertifikat",year:y,nama:baseName(f.name),filename:f.name,mime:f.type,data:await toB64(f)});ok++}
+    catch(e){fail.push(f.name+" ("+e.message+")")}
+  }
+  $("cfile").value="";$("cfcount").textContent="Bisa banyak file sekaligus. Nama diambil dari nama file.";
+  m.textContent=ok+" sertifikat tersimpan di tahun "+y+"."+(fail.length?" Gagal: "+fail.join("; "):"");
+  b.disabled=false;if(cur&&y===certYear){await loadCert();reloadLogs()}
+}
+async function removeCert(d){
+  if(!confirm("Hapus \""+d.nama+"\"?"))return;
+  try{await capi({action:"delete",id:d.id});await loadCert();reloadLogs()}catch(e){$("cmsg").textContent="Gagal menghapus: "+e.message}
+}
+$("nt-dok").onclick=function(){showView("dok")};
+$("nt-cert").onclick=function(){showView("cert")};
+$("cq").oninput=renderCert;$("cup").onclick=uploadCert;
+$("cfile").onchange=function(){var n=this.files.length;$("cfcount").textContent=n?n+" file dipilih. Nama diambil dari nama file.":"Bisa banyak file sekaligus. Nama diambil dari nama file."};
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
 $("mclose").onclick=closePreview;
 $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview()});
-$("mdl").onclick=function(){if(pvDoc)download(pvDoc,$("mdl"))};
+$("mdl").onclick=function(){if(pvDoc)download(pvDoc,$("mdl"),pvCat)};
 $("lockbtn").onclick=lock;$("up").onclick=upload;
 $("file").onchange=function(){var n=this.files.length;$("fcount").textContent=n?n+" file dipilih. Nama dokumen diambil dari nama file.":"Nama dokumen otomatis diambil dari nama file."};
 $("q").oninput=function(){renderList();clearTimeout(qTimer);qTimer=setTimeout(function(){var v=$("q").value.trim();if(v.length>=2)logSearch(v)},1500)};
