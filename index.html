@@ -94,10 +94,9 @@ button:disabled{opacity:.5;cursor:default}
       </div>
       <div class="card">
         <h2>Upload dokumen baru</h2>
-        <label for="nama" style="margin-top:0">Keterangan / nama dokumen</label>
-        <input type="text" id="nama" placeholder="contoh: KTP">
-        <label for="file">File (maks. 15 MB)</label>
-        <input type="file" id="file">
+        <label for="file" style="margin-top:0">Pilih satu atau banyak file (maks. 15 MB per file)</label>
+        <input type="file" id="file" multiple>
+        <div class="meta" id="fcount" style="margin-top:6px">Nama dokumen otomatis diambil dari nama file.</div>
         <div style="margin-top:12px"><button class="pri" id="up">Upload</button></div>
         <div id="msg"></div>
       </div>
@@ -246,17 +245,21 @@ async function preview(d,btn){
   btn.disabled=false;btn.textContent=old;
 }
 function toB64(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("Gagal membaca file"))};r.readAsDataURL(f)})}
+function baseName(n){return n.replace(/\.[^.\/]+$/,"")||n}
 async function upload(){
-  var nama=$("nama").value.trim(),f=$("file").files[0],m=$("msg");
-  if(!nama){m.textContent="Isi keterangan dulu (mis. KTP).";return}
-  if(!f){m.textContent="Pilih file dulu.";return}
-  if(f.size>15*1048576){m.textContent="File lebih dari 15 MB.";return}
-  var b=$("up");b.disabled=true;m.textContent="Mengunggah ke folder "+nameOf(cur)+"...";
-  try{
-    await api({action:"upload",nama:nama,filename:f.name,mime:f.type,data:await toB64(f)});
-    $("nama").value="";$("file").value="";m.textContent="Tersimpan di folder "+nameOf(cur)+".";await refresh();
-  }catch(e){m.textContent="Gagal upload: "+e.message}
-  b.disabled=false;
+  var files=Array.prototype.slice.call($("file").files),m=$("msg"),b=$("up");
+  if(!files.length){m.textContent="Pilih minimal satu file.";return}
+  b.disabled=true;var ok=0,fail=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    m.textContent="Mengunggah "+(i+1)+" dari "+files.length+": "+f.name+"...";
+    if(f.size>15*1048576){fail.push(f.name+" (lebih dari 15 MB)");continue}
+    try{await api({action:"upload",nama:baseName(f.name),filename:f.name,mime:f.type,data:await toB64(f)});ok++}
+    catch(e){fail.push(f.name+" ("+e.message+")")}
+  }
+  $("file").value="";$("fcount").textContent="Nama dokumen otomatis diambil dari nama file.";
+  m.textContent=ok+" file tersimpan di folder "+nameOf(cur||sel)+"."+(fail.length?" Gagal: "+fail.join("; "):"");
+  b.disabled=false;if(cur)await refresh();
 }
 async function remove(d){
   if(!confirm("Hapus \""+d.nama+"\"?"))return;
@@ -268,6 +271,7 @@ $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePreview()});
 $("mdl").onclick=function(){if(pvDoc)download(pvDoc,$("mdl"))};
 $("lockbtn").onclick=lock;$("up").onclick=upload;
+$("file").onchange=function(){var n=this.files.length;$("fcount").textContent=n?n+" file dipilih. Nama dokumen diambil dari nama file.":"Nama dokumen otomatis diambil dari nama file."};
 $("q").oninput=function(){renderList();clearTimeout(qTimer);qTimer=setTimeout(function(){var v=$("q").value.trim();if(v.length>=2)logSearch(v)},1500)};
 renderWho();
 })();
