@@ -248,7 +248,7 @@ async function go(){
   catch(e){cur=null;pw="";m.textContent=e.message}
   b.disabled=false;
 }
-function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
+function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
   $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("dok");
     var uu=USERS.filter(function(x){return x.id===cur})[0];
@@ -262,7 +262,7 @@ async function refresh(){
   try{
     var r=await Promise.all([api({action:"list"}),api({action:"history"})]);
     docs=r[0].files;logs=r[1].logs;
-  }catch(e){$("msg").textContent=e.message}
+  }catch(e){if(e.message==="Password salah"){lock();return}$("msg").textContent=e.message}
   renderList();renderStats();renderLogs();renderChips();loadThumbs();
 }
 async function loadThumbs(){
@@ -371,6 +371,7 @@ async function remove(d){
   if(!confirm("Hapus \""+d.nama+"\"?"))return;
   try{await api({action:"delete",id:d.id});await refresh()}catch(e){$("msg").textContent="Gagal menghapus: "+e.message}
 }
+function saveSess(){if(!cur)return;try{sessionStorage.setItem("arsip-sess",JSON.stringify({u:cur,p:pw,v:view,y:certYear}))}catch(e){}}
 var view="dok",certYear=null,certDocs=[],certCounts={},extraYears=[];
 function capi(body){return api(Object.assign({cat:"sertifikat",year:certYear},body))}
 function A(body,cat){return cat?capi(body):api(body)}
@@ -382,7 +383,7 @@ function yearList(){
   return Object.keys(s).sort();
 }
 function showView(v){
-  view=v;$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
+  view=v;saveSess();$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
   $("nt-dok").setAttribute("aria-selected",v==="dok");$("nt-cert").setAttribute("aria-selected",v==="cert");
   if(v==="cert"&&cur){
     if(!certYear){var y=String(new Date().getFullYear());certYear=yearList().indexOf(y)>-1?y:yearList()[0]}
@@ -398,13 +399,13 @@ function renderYears(){
     var n=certCounts[y]||0;tot+=n;
     var b=el("button","yr");b.setAttribute("aria-pressed",y===certYear);
     b.appendChild(el("b",null,y));b.appendChild(el("span",null,n+" sertifikat"));
-    b.onclick=function(){certYear=y;$("cq").value="";renderYears();loadCert()};g.appendChild(b);
+    b.onclick=function(){certYear=y;saveSess();$("cq").value="";renderYears();loadCert()};g.appendChild(b);
   });
   var a=el("button","yr add","+ Tahun");
   a.onclick=function(){
     var v=prompt("Tahun baru (mis. 2028):");if(!v)return;v=v.trim();
     if(!/^20\d{2}$/.test(v)){alert("Masukkan tahun 4 digit, mis. 2028.");return}
-    if(extraYears.indexOf(v)<0)extraYears.push(v);certYear=v;renderYears();loadCert();
+    if(extraYears.indexOf(v)<0)extraYears.push(v);certYear=v;saveSess();renderYears();loadCert();
   };
   g.appendChild(a);$("ctotal").textContent=tot;
 }
@@ -502,6 +503,13 @@ $("lockbtn").onclick=lock;$("up").onclick=upload;
 $("file").onchange=function(){var n=this.files.length;$("fcount").textContent=n?n+" file dipilih. Nama dokumen diambil dari nama file.":"Nama dokumen otomatis diambil dari nama file."};
 $("q").oninput=function(){renderList();clearTimeout(qTimer);qTimer=setTimeout(function(){var v=$("q").value.trim();if(v.length>=2)logSearch(v)},1500)};
 renderWho();
+try{
+  var ss=JSON.parse(sessionStorage.getItem("arsip-sess")||"null");
+  if(ss&&ss.p&&USERS.some(function(x){return x.id===ss.u})){
+    sel=ss.u;cur=ss.u;pw=ss.p;renderWho();open();
+    if(ss.v==="cert"){if(ss.y)certYear=ss.y;showView("cert")}
+  }
+}catch(e){}
 })();
 </script>
 </body>
