@@ -180,6 +180,8 @@ main{padding:0!important;max-width:none}
   .qa{width:100%;justify-content:space-around}
   .bal{font-size:30px}
 }
+.mi b{font-weight:inherit}.mi .sm{display:none}
+@media (max-width:860px){.mi .lg{display:none}.mi .sm{display:inline}.mi{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -199,6 +201,7 @@ main{padding:0!important;max-width:none}
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
 <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+<symbol id="i-sk" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 15l2 2 4-4"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
@@ -210,7 +213,8 @@ main{padding:0!important;max-width:none}
     <nav>
       <button class="mi" data-v="home"><i class="ib" style="background:#6c63e0"><svg class="ic2"><use href="#i-home"/></svg></i><span>Dashboard</span></button>
       <button class="mi" data-v="dok"><i class="ib" style="background:#2f9cf0"><svg class="ic2"><use href="#i-file"/></svg></i><span>Dokumen</span></button>
-      <button class="mi" data-v="cert"><i class="ib" style="background:#a855c8"><svg class="ic2"><use href="#i-award"/></svg></i><span>Sertifikat</span></button>
+      <button class="mi" data-v="sk"><i class="ib" style="background:#14b8a6"><svg class="ic2"><use href="#i-sk"/></svg></i><span><b class="lg">SK (Surat Keputusan)</b><b class="sm">SK</b></span></button>
+      <button class="mi" data-v="cert"><i class="ib" style="background:#a855c8"><svg class="ic2"><use href="#i-award"/></svg></i><span><b class="lg">Sertifikat Pelatihan</b><b class="sm">Sertifikat</b></span></button>
     </nav>
     <div class="sl">Lainnya</div>
     <nav><button class="mi" id="lockbtn"><i class="ib" style="background:#f0646b"><svg class="ic2"><use href="#i-out"/></svg></i><span>Keluar</span></button></nav>
@@ -260,8 +264,27 @@ main{padding:0!important;max-width:none}
       </div>
     </div>
 
+    <div id="vsk" class="hide">
+      <h2 class="pt">SK (Surat Keputusan)</h2>
+      <div class="col">
+        <div class="card">
+          <h2 id="sktitle">Daftar SK</h2>
+          <input type="search" id="skq" placeholder="Cari SK...">
+          <div id="sklist" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h2>Upload SK</h2>
+          <label for="skfile" style="margin-top:0">Pilih satu atau banyak file (maks. 15 MB per file)</label>
+          <input type="file" id="skfile" multiple>
+          <div class="meta" id="skfcount" style="margin-top:6px">Nama SK otomatis diambil dari nama file.</div>
+          <div style="margin-top:12px"><button class="pri" id="skup">Upload</button></div>
+          <div id="skmsg"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="vcert" class="hide">
-      <div class="hero"><div><h2>Sertifikat</h2><div class="meta">Pilih tahun, lalu lihat atau upload sertifikat.</div></div><div class="big"><span id="ctotal">0</span><small>total sertifikat</small></div></div>
+      <div class="hero"><div><h2>Sertifikat Pelatihan</h2><div class="meta">Pilih tahun, lalu lihat atau upload sertifikat.</div></div><div class="big"><span id="ctotal">0</span><small>total sertifikat</small></div></div>
       <div class="years" id="years"></div>
       <div class="card">
         <div class="chead"><h2 id="ctitle">Sertifikat</h2><input type="search" id="cq" placeholder="Cari sertifikat..." style="max-width:240px"></div>
@@ -332,7 +355,7 @@ async function go(){
   catch(e){cur=null;pw="";m.textContent=e.message}
   b.disabled=false;
 }
-function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("home");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
+function lock(){cur=null;pw="";thumbCache={};certDocs=[];skDocs=[];certCounts={};extraYears=[];certYear=null;showView("home");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
   $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("home");
     var uu=USERS.filter(function(x){return x.id===cur})[0];
@@ -456,9 +479,10 @@ async function remove(d){
   try{await api({action:"delete",id:d.id});await refresh()}catch(e){$("msg").textContent="Gagal menghapus: "+e.message}
 }
 function saveSess(){if(!cur)return;try{sessionStorage.setItem("arsip-sess",JSON.stringify({u:cur,p:pw,v:view,y:certYear}))}catch(e){}}
-var view="dok",certYear=null,certDocs=[],certCounts={},extraYears=[];
+var view="dok",certYear=null,certDocs=[],certCounts={},extraYears=[],skDocs=[];
 function capi(body){return api(Object.assign({cat:"sertifikat",year:certYear},body))}
-function A(body,cat){return cat?capi(body):api(body)}
+function sapi(body){return api(Object.assign({cat:"sk"},body))}
+function A(body,cat){return cat==="sk"?sapi(body):cat?capi(body):api(body)}
 function reloadLogs(){api({action:"history"}).then(function(r){logs=r.logs;renderLogs();renderStats()}).catch(function(){})}
 function yearList(){
   var s={"2025":1,"2026":1,"2027":1};
@@ -468,9 +492,10 @@ function yearList(){
 }
 function showView(v){
   view=v;saveSess();
-  $("vhome").classList.toggle("hide",v!=="home");$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
+  $("vhome").classList.toggle("hide",v!=="home");$("vdok").classList.toggle("hide",v!=="dok");$("vsk").classList.toggle("hide",v!=="sk");$("vcert").classList.toggle("hide",v!=="cert");
   Array.prototype.forEach.call(document.querySelectorAll(".mi[data-v]"),function(b){if(b.getAttribute("data-v")===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  if(v==="home"&&cur){renderHome();loadCertYears()}
+  if(v==="home"&&cur){renderHome();loadCertYears();loadSk()}
+  if(v==="sk"&&cur)loadSk();
   try{window.scrollTo(0,0)}catch(e){}
   if(v==="cert"&&cur){
     if(!certYear){var y=String(new Date().getFullYear());certYear=yearList().indexOf(y)>-1?y:yearList()[0]}
@@ -576,7 +601,7 @@ async function saveEdit(){
   try{
     await A({action:"rename",id:editing.d.id,nama:nama},editing.cat);
     var c=editing.cat;closeEdit();
-    if(c)await loadCert();else await refresh();
+    if(c==="sk")await loadSk();else if(c)await loadCert();else await refresh();
   }catch(e){$("emsg").textContent="Gagal: "+e.message}
   b.disabled=false;
 }
@@ -591,7 +616,7 @@ function tint(ic,fn){
 }
 function renderHome(){
   var nc=Object.keys(certCounts).reduce(function(a,k){return a+(certCounts[k]||0)},0);
-  $("htotal").textContent=docs.length+nc;$("hsub").textContent=docs.length+" dokumen · "+nc+" sertifikat";
+  $("htotal").textContent=docs.length+nc+skDocs.length;$("hsub").textContent=docs.length+" dokumen · "+skDocs.length+" SK · "+nc+" sertifikat pelatihan";
   renderRecent();if(view==="home")renderChart();
 }
 function renderRecent(){
@@ -625,6 +650,59 @@ function renderChart(){
   $("crange").textContent=MON[ms[0].m]+" "+ms[0].y+" - "+MON[ms[11].m]+" "+ms[11].y;
   bars[11]._on();
 }
+async function loadSk(){
+  try{var r=await sapi({action:"list"});skDocs=r.files;$("skmsg").textContent=""}catch(e){$("skmsg").textContent=e.message}
+  renderSk();renderHome();loadSkThumbs();
+}
+async function loadSkThumbs(){
+  var need=skDocs.filter(function(d){return !(d.id in thumbCache)}).map(function(d){return d.id});
+  for(var i=0;i<need.length;i+=6){
+    if(!cur)return;var ids=need.slice(i,i+6);
+    try{
+      var r=await sapi({action:"thumbs",ids:ids});
+      ids.forEach(function(id){thumbCache[id]=null});
+      r.thumbs.forEach(function(t){thumbCache[t.id]="data:"+t.mime+";base64,"+t.data});
+      if(cur)renderSk();
+    }catch(e){return}
+  }
+}
+function renderSk(){
+  $("sktitle").textContent="Daftar SK ("+skDocs.length+")";
+  var l=$("sklist"),q=$("skq").value.trim().toLowerCase();l.textContent="";
+  var items=skDocs.filter(function(d){return !q||(d.nama+" "+d.filename).toLowerCase().indexOf(q)>-1});
+  if(!items.length){l.appendChild(el("div","empty",skDocs.length?"Tidak ada hasil.":"Belum ada SK. Upload di samping atau di bawah."));return}
+  items.forEach(function(d){
+    var r=el("div","row"),ic=el("div","ic",thumbCache[d.id]?"":ext(d.filename));tint(ic,d.filename);
+    if(thumbCache[d.id]){ic.classList.add("th");var im=document.createElement("img");im.src=thumbCache[d.id];im.alt="";ic.appendChild(im);ic.onclick=function(){preview(d,{},"sk")}}
+    var i=el("div","info");i.appendChild(el("div","nm",d.nama));i.appendChild(el("div","meta",d.filename+" · "+fmtSize(d.size||0)+" · "+fmtDT(d.t)));
+    var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v,"sk")};
+    var ed=el("button","ghost","Edit");ed.onclick=function(){editDoc(d,"sk")};
+    var b=el("button","pri","Download");b.onclick=function(){download(d,b,"sk")};
+    var x=el("button","ghost red","Hapus");x.onclick=function(){removeSk(d)};
+    r.appendChild(ic);r.appendChild(i);r.appendChild(v);r.appendChild(ed);r.appendChild(b);r.appendChild(x);l.appendChild(r);
+  });
+}
+async function uploadSk(){
+  var files=Array.prototype.slice.call($("skfile").files),m=$("skmsg"),b=$("skup");
+  if(!files.length){m.textContent="Pilih minimal satu file.";return}
+  b.disabled=true;var ok=0,fail=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    m.textContent="Mengunggah "+(i+1)+" dari "+files.length+": "+f.name+"...";
+    if(f.size>15*1048576){fail.push(f.name+" (lebih dari 15 MB)");continue}
+    try{await sapi({action:"upload",nama:baseName(f.name),filename:f.name,mime:f.type,data:await toB64(f)});ok++}
+    catch(e){fail.push(f.name+" ("+e.message+")")}
+  }
+  $("skfile").value="";$("skfcount").textContent="Nama SK otomatis diambil dari nama file.";
+  m.textContent=ok+" SK tersimpan di folder SK."+(fail.length?" Gagal: "+fail.join("; "):"");
+  b.disabled=false;if(cur){await loadSk();reloadLogs()}
+}
+async function removeSk(d){
+  if(!confirm("Hapus \""+d.nama+"\"?"))return;
+  try{await sapi({action:"delete",id:d.id});await loadSk();reloadLogs()}catch(e){$("skmsg").textContent="Gagal menghapus: "+e.message}
+}
+$("skq").oninput=renderSk;$("skup").onclick=uploadSk;
+$("skfile").onchange=function(){var n=this.files.length;$("skfcount").textContent=n?n+" file dipilih. Nama SK diambil dari nama file.":"Nama SK otomatis diambil dari nama file."};
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
 $("mclose").onclick=closePreview;
 $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
@@ -638,7 +716,7 @@ try{
   var ss=JSON.parse(sessionStorage.getItem("arsip-sess")||"null");
   if(ss&&ss.p&&USERS.some(function(x){return x.id===ss.u})){
     sel=ss.u;cur=ss.u;pw=ss.p;renderWho();open();
-    if(ss.v==="dok"||ss.v==="cert"){if(ss.y)certYear=ss.y;showView(ss.v)}
+    if(ss.v==="dok"||ss.v==="cert"||ss.v==="sk"){if(ss.y)certYear=ss.y;showView(ss.v)}
   }
 }catch(e){}
 })();
