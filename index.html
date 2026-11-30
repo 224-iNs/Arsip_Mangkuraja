@@ -167,21 +167,23 @@ main{padding:0!important;max-width:none}
 .tip{position:absolute;top:0;transform:translateX(-50%);background:#33345a;color:#fff;border-radius:10px;padding:9px 14px;font-size:12px;line-height:1.45;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}
 .tip small{display:block;opacity:.8}.tip span{display:block;opacity:.65;font-size:11px}.tip b{font-size:15px}
 .ic{font-size:10.5px}
+#sback{display:none}
+.burger{display:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--card);place-items:center;cursor:pointer;flex:none;padding:0}
+.burger svg{width:20px;height:20px;stroke:var(--tx);stroke-width:2;stroke-linecap:round;fill:none}
 @media (max-width:860px){
   .app{display:block}
-  .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;border-right:0;border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;z-index:30;box-shadow:0 -6px 20px rgba(30,60,90,.08);overflow:visible}
-  .side .prof,.side .sl{display:none}
-  .side nav{display:contents}
-  .mi{flex:1;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;text-align:center;justify-content:center;border-radius:12px}
-  .mi[aria-current="page"]{box-shadow:none}
-  .main{padding:14px 12px calc(92px + env(safe-area-inset-bottom))}
-  .mtop{display:flex}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;max-width:84vw;height:100%;z-index:60;transform:translateX(-105%);transition:transform .25s ease;padding-top:calc(24px + env(safe-area-inset-top))}
+  body.menu-open .side{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+  #sback{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(10,20,15,.45);z-index:55}
+  body.menu-open #sback{display:block}
+  .main{padding:10px 12px 40px}
+  .mtop{display:flex;position:sticky;top:0;z-index:20;padding:8px 0;margin:0 0 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+  .burger{display:grid}
   .hh{flex-direction:column;align-items:flex-start;gap:12px}
   .qa{width:100%;justify-content:space-around}
   .bal{font-size:30px}
 }
 .mi b{font-weight:inherit}.mi .sm{display:none}
-@media (max-width:860px){.mi .lg{display:none}.mi .sm{display:inline}.mi{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -207,6 +209,7 @@ main{padding:0!important;max-width:none}
 <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
 </defs></svg>
 <section id="dash" class="app hide">
+  <div id="sback"></div>
   <aside class="side">
     <div class="prof"><div class="av" id="av"></div><div><div class="pn" id="title"></div><div class="ps">Arsip dokumen</div></div></div>
     <div class="sl">Menu</div>
@@ -220,8 +223,8 @@ main{padding:0!important;max-width:none}
     <nav><button class="mi" id="lockbtn"><i class="ib" style="background:#f0646b"><svg class="ic2"><use href="#i-out"/></svg></i><span>Keluar</span></button></nav>
   </aside>
   <div class="main">
+    <div class="mtop"><button class="burger" id="burger" aria-label="Buka menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="av" id="av2"></div><div class="pn" id="title2"></div></div>
     <div class="marq hide" id="marq"><div class="marq-t" id="marqt"></div></div>
-    <div class="mtop"><div class="av" id="av2"></div><div class="pn" id="title2"></div></div>
 
     <div id="vhome">
       <div class="hh">
@@ -355,7 +358,7 @@ async function go(){
   catch(e){cur=null;pw="";m.textContent=e.message}
   b.disabled=false;
 }
-function lock(){cur=null;pw="";thumbCache={};certDocs=[];skDocs=[];certCounts={};extraYears=[];certYear=null;showView("home");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
+function lock(){cur=null;pw="";thumbCache={};certDocs=[];skDocs=[];certCounts={};extraYears=[];certYear=null;document.body.classList.remove("menu-open");showView("home");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
   $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("home");
     var uu=USERS.filter(function(x){return x.id===cur})[0];
@@ -491,7 +494,7 @@ function yearList(){
   return Object.keys(s).sort();
 }
 function showView(v){
-  view=v;saveSess();
+  view=v;saveSess();document.body.classList.remove("menu-open");
   $("vhome").classList.toggle("hide",v!=="home");$("vdok").classList.toggle("hide",v!=="dok");$("vsk").classList.toggle("hide",v!=="sk");$("vcert").classList.toggle("hide",v!=="cert");
   Array.prototype.forEach.call(document.querySelectorAll(".mi[data-v]"),function(b){if(b.getAttribute("data-v")===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   if(v==="home"&&cur){renderHome();loadCertYears();loadSk()}
@@ -703,6 +706,8 @@ async function removeSk(d){
 }
 $("skq").oninput=renderSk;$("skup").onclick=uploadSk;
 $("skfile").onchange=function(){var n=this.files.length;$("skfcount").textContent=n?n+" file dipilih. Nama SK diambil dari nama file.":"Nama SK otomatis diambil dari nama file."};
+$("burger").onclick=function(){document.body.classList.toggle("menu-open")};
+$("sback").onclick=function(){document.body.classList.remove("menu-open")};
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
 $("mclose").onclick=closePreview;
 $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
