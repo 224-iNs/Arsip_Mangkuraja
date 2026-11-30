@@ -133,6 +133,53 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
   .pri{min-height:42px}
   .yr.add{grid-column:1/-1;padding:8px}
 }
+
+/* ===== layout sidebar ===== */
+main{padding:0!important;max-width:none}
+#lock{margin:6vh auto 0;width:calc(100% - 32px);max-width:380px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:24px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.main{padding:24px 30px 60px;width:100%;max-width:1060px}
+.prof{display:flex;align-items:center;gap:12px;padding:0 6px 10px}
+.av{background:var(--hero)!important;color:#fff;flex:none}
+.pn{font-weight:700;font-size:15px;overflow-wrap:anywhere}.ps{font-size:12px;color:var(--mut)}
+.sl{font-size:12.5px;color:var(--mut);margin:20px 8px 6px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;background:transparent;color:var(--tx);border-radius:10px;font:inherit;text-align:left;cursor:pointer}
+.mi:hover{background:color-mix(in srgb,var(--ac) 7%,transparent)}
+.mi[aria-current="page"]{background:color-mix(in srgb,var(--ac) 11%,transparent);box-shadow:inset 3px 0 0 var(--ac);font-weight:700}
+.ib{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-style:normal}
+.ic2{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mtop{display:none;align-items:center;gap:10px;margin-bottom:12px}.mtop .av{width:38px;height:38px;font-size:16px}
+.pt{font-size:21px;margin:0 0 14px}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--bd)}
+.bal{font-size:34px;font-weight:800;line-height:1.15}
+.qa{display:flex;gap:18px}
+.qb{border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;font-size:12px;cursor:pointer}
+.qb .ib{width:50px;height:50px;border-radius:16px}.qb .ic2{width:22px;height:22px}
+.qb:hover .ib{transform:translateY(-2px)}.qb .ib{transition:transform .15s}
+.stats{margin-bottom:14px}
+.chart{position:relative;display:flex;gap:6px;align-items:flex-end;padding-top:92px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:pointer;min-width:0}
+.bf{width:100%;max-width:34px;border-radius:7px;background:color-mix(in srgb,var(--ac) 14%,var(--bg));transition:background .15s}
+.bw.on .bf{background:var(--ac)}
+.bl{font-size:10.5px;color:var(--mut);margin-top:6px}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:#33345a;color:#fff;border-radius:10px;padding:9px 14px;font-size:12px;line-height:1.45;white-space:nowrap;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.tip small{display:block;opacity:.8}.tip span{display:block;opacity:.65;font-size:11px}.tip b{font-size:15px}
+.ic{font-size:10.5px}
+@media (max-width:860px){
+  .app{display:block}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;border-right:0;border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;z-index:30;box-shadow:0 -6px 20px rgba(30,60,90,.08);overflow:visible}
+  .side .prof,.side .sl{display:none}
+  .side nav{display:contents}
+  .mi{flex:1;flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;text-align:center;justify-content:center;border-radius:12px}
+  .mi[aria-current="page"]{box-shadow:none}
+  .main{padding:14px 12px calc(92px + env(safe-area-inset-bottom))}
+  .mtop{display:flex}
+  .hh{flex-direction:column;align-items:flex-start;gap:12px}
+  .qa{width:100%;justify-content:space-around}
+  .bal{font-size:30px}
+}
 </style>
 </head>
 <body>
@@ -147,52 +194,89 @@ main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env
   <div id="lockmsg"></div>
 </section>
 
-<section id="dash" class="hide">
-  <div class="marq hide" id="marq"><div class="marq-t" id="marqt"></div></div>
-  <div class="top"><div class="tl"><div class="av" id="av"></div><div><h1 id="title"></h1></div></div><div class="r"><button class="ghost" id="lockbtn">Keluar</button></div></div>
-  <div class="navtabs"><button class="nt" id="nt-dok" aria-selected="true">📄 Dokumen</button><button class="nt" id="nt-cert" aria-selected="false">🎓 Sertifikat</button></div>
-  <div id="vdok">
-  <div class="stats">
-    <div class="card stat"><b id="s1">0</b><span>Dokumen</span></div>
-    <div class="card stat"><b id="s2">0 B</b><span>Total ukuran</span></div>
-    <div class="card stat"><b id="s3">-</b><span>Terakhir diunduh</span></div>
-  </div>
-  <div class="grid">
-    <div class="col">
-      <div class="card">
-        <h2>Cari dokumen</h2>
-        <input type="search" id="q" placeholder="Ketik, mis. KTP...">
-        <div class="chips" id="chips"></div>
-        <div id="list" style="margin-top:8px"></div>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+</defs></svg>
+<section id="dash" class="app hide">
+  <aside class="side">
+    <div class="prof"><div class="av" id="av"></div><div><div class="pn" id="title"></div><div class="ps">Arsip dokumen</div></div></div>
+    <div class="sl">Menu</div>
+    <nav>
+      <button class="mi" data-v="home"><i class="ib" style="background:#6c63e0"><svg class="ic2"><use href="#i-home"/></svg></i><span>Dashboard</span></button>
+      <button class="mi" data-v="dok"><i class="ib" style="background:#2f9cf0"><svg class="ic2"><use href="#i-file"/></svg></i><span>Dokumen</span></button>
+      <button class="mi" data-v="cert"><i class="ib" style="background:#a855c8"><svg class="ic2"><use href="#i-award"/></svg></i><span>Sertifikat</span></button>
+    </nav>
+    <div class="sl">Lainnya</div>
+    <nav><button class="mi" id="lockbtn"><i class="ib" style="background:#f0646b"><svg class="ic2"><use href="#i-out"/></svg></i><span>Keluar</span></button></nav>
+  </aside>
+  <div class="main">
+    <div class="marq hide" id="marq"><div class="marq-t" id="marqt"></div></div>
+    <div class="mtop"><div class="av" id="av2"></div><div class="pn" id="title2"></div></div>
+
+    <div id="vhome">
+      <div class="hh">
+        <div><div class="meta">Total arsip</div><div class="bal" id="htotal">0</div><div class="meta" id="hsub"></div></div>
+        <div class="qa">
+          <button class="qb" id="qa-up"><i class="ib" style="background:#2f9cf0"><svg class="ic2"><use href="#i-upload"/></svg></i><span>Upload</span></button>
+          <button class="qb" id="qa-cert"><i class="ib" style="background:#a855c8"><svg class="ic2"><use href="#i-award"/></svg></i><span>Sertifikat</span></button>
+          <button class="qb" id="qa-find"><i class="ib" style="background:#f59e0b"><svg class="ic2"><use href="#i-search"/></svg></i><span>Cari</span></button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="card stat"><b id="s1">0</b><span>Dokumen</span></div>
+        <div class="card stat"><b id="s2">0 B</b><span>Total ukuran</span></div>
+        <div class="card stat"><b id="s3">-</b><span>Terakhir diunduh</span></div>
       </div>
       <div class="card">
-        <h2>Upload dokumen baru</h2>
-        <label for="file" style="margin-top:0">Pilih satu atau banyak file (maks. 15 MB per file)</label>
-        <input type="file" id="file" multiple>
-        <div class="meta" id="fcount" style="margin-top:6px">Nama dokumen otomatis diambil dari nama file.</div>
-        <div style="margin-top:12px"><button class="pri" id="up">Upload</button></div>
-        <div id="msg"></div>
+        <div class="chead"><h2>Aktivitas upload dokumen</h2><span class="meta" id="crange"></span></div>
+        <div class="chart" id="chart"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h2>Dokumen terbaru</h2><div id="recent"></div></div>
+    </div>
+
+    <div id="vdok" class="hide">
+      <h2 class="pt">Dokumen</h2>
+      <div class="col">
+        <div class="card">
+          <h2>Cari dokumen</h2>
+          <input type="search" id="q" placeholder="Ketik, mis. KTP...">
+          <div class="chips" id="chips"></div>
+          <div id="list" style="margin-top:8px"></div>
+        </div>
+        <div class="card">
+          <h2>Upload dokumen baru</h2>
+          <label for="file" style="margin-top:0">Pilih satu atau banyak file (maks. 15 MB per file)</label>
+          <input type="file" id="file" multiple>
+          <div class="meta" id="fcount" style="margin-top:6px">Nama dokumen otomatis diambil dari nama file.</div>
+          <div style="margin-top:12px"><button class="pri" id="up">Upload</button></div>
+          <div id="msg"></div>
+        </div>
       </div>
     </div>
-  </div>
-  </div>
-  <div id="vcert" class="hide">
-    <div class="hero"><div><h2>🎓 Sertifikat</h2><div class="meta">Pilih tahun, lalu lihat atau upload sertifikat.</div></div><div class="big"><span id="ctotal">0</span><small>total sertifikat</small></div></div>
-    <div class="years" id="years"></div>
-    <div class="card">
-      <div class="chead"><h2 id="ctitle">Sertifikat</h2><input type="search" id="cq" placeholder="Cari sertifikat..." style="max-width:240px"></div>
-      <div class="cgrid" id="cgrid"></div>
-    </div>
-    <div class="card" style="margin-top:14px">
-      <h2 id="cuptitle">Upload sertifikat</h2>
-      <input type="file" id="cfile" multiple accept="image/*,application/pdf">
-      <div class="meta" id="cfcount" style="margin-top:6px">Bisa banyak file sekaligus. Nama diambil dari nama file.</div>
-      <div style="margin-top:12px"><button class="pri" id="cup">Upload</button></div>
-      <div id="cmsg"></div>
+
+    <div id="vcert" class="hide">
+      <div class="hero"><div><h2>Sertifikat</h2><div class="meta">Pilih tahun, lalu lihat atau upload sertifikat.</div></div><div class="big"><span id="ctotal">0</span><small>total sertifikat</small></div></div>
+      <div class="years" id="years"></div>
+      <div class="card">
+        <div class="chead"><h2 id="ctitle">Sertifikat</h2><input type="search" id="cq" placeholder="Cari sertifikat..." style="max-width:240px"></div>
+        <div class="cgrid" id="cgrid"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2 id="cuptitle">Upload sertifikat</h2>
+        <input type="file" id="cfile" multiple accept="image/*,application/pdf">
+        <div class="meta" id="cfcount" style="margin-top:6px">Bisa banyak file sekaligus. Nama diambil dari nama file.</div>
+        <div style="margin-top:12px"><button class="pri" id="cup">Upload</button></div>
+        <div id="cmsg"></div>
+      </div>
     </div>
   </div>
 </section>
-</main>
 <div id="emodal" class="modal hide" role="dialog" aria-modal="true">
   <div class="mbox" style="max-width:420px">
     <div class="mhead"><div class="nm">Ubah nama file</div></div>
@@ -248,12 +332,12 @@ async function go(){
   catch(e){cur=null;pw="";m.textContent=e.message}
   b.disabled=false;
 }
-function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("dok");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
+function lock(){cur=null;pw="";thumbCache={};certDocs=[];certCounts={};extraYears=[];certYear=null;showView("home");try{sessionStorage.removeItem("arsip-sess")}catch(e){}docs=[];logs=[];$("dash").classList.add("hide");$("lock").classList.remove("hide")}
 function open(){
-  $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("dok");
+  $("lock").classList.add("hide");$("dash").classList.remove("hide");showView("home");
     var uu=USERS.filter(function(x){return x.id===cur})[0];
-  $("av").textContent=uu.name.charAt(0);
-  $("title").textContent=uu.title||("Drive "+uu.name);
+  $("av").textContent=$("av2").textContent=uu.name.charAt(0);
+  $("title").textContent=$("title2").textContent=uu.title||("Drive "+uu.name);
   var mq=$("marq");mq.classList.toggle("hide",!uu.marq);
   if(uu.marq){var mt=$("marqt");mt.textContent="";var gtxt=(uu.marq+"   ✦   ").repeat(4);for(var k=0;k<2;k++)mt.appendChild(el("span",null,gtxt))}$("q").value="";$("msg").textContent="";
   $("list").textContent="Memuat...";refresh();
@@ -263,7 +347,7 @@ async function refresh(){
     var r=await Promise.all([api({action:"list"}),api({action:"history"})]);
     docs=r[0].files;logs=r[1].logs;
   }catch(e){if(e.message==="Password salah"){lock();return}$("msg").textContent=e.message}
-  renderList();renderStats();renderLogs();renderChips();loadThumbs();
+  renderList();renderStats();renderLogs();renderChips();loadThumbs();renderHome();
 }
 async function loadThumbs(){
   var need=docs.filter(function(d){return !(d.id in thumbCache)}).map(function(d){return d.id});
@@ -304,7 +388,7 @@ function renderList(){
   var items=docs.filter(function(d){return !q||(d.nama+" "+d.filename).toLowerCase().indexOf(q)>-1});
   if(!items.length){l.appendChild(el("div","empty",docs.length?"Tidak ada hasil.":"Belum ada dokumen. Upload di bawah."));return}
   items.forEach(function(d){
-    var r=el("div","row");var ic=el("div","ic",thumbCache[d.id]?"":ext(d.filename));
+    var r=el("div","row");var ic=el("div","ic",thumbCache[d.id]?"":ext(d.filename));tint(ic,d.filename);
     if(thumbCache[d.id]){ic.classList.add("th");ic.title="Lihat";var im=document.createElement("img");im.src=thumbCache[d.id];im.alt="";ic.appendChild(im);ic.onclick=function(){preview(d,{})}}
     r.appendChild(ic);
     var i=el("div","info");i.appendChild(el("div","nm",d.nama));
@@ -383,15 +467,18 @@ function yearList(){
   return Object.keys(s).sort();
 }
 function showView(v){
-  view=v;saveSess();$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
-  $("nt-dok").setAttribute("aria-selected",v==="dok");$("nt-cert").setAttribute("aria-selected",v==="cert");
+  view=v;saveSess();
+  $("vhome").classList.toggle("hide",v!=="home");$("vdok").classList.toggle("hide",v!=="dok");$("vcert").classList.toggle("hide",v!=="cert");
+  Array.prototype.forEach.call(document.querySelectorAll(".mi[data-v]"),function(b){if(b.getAttribute("data-v")===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(v==="home"&&cur){renderHome();loadCertYears()}
+  try{window.scrollTo(0,0)}catch(e){}
   if(v==="cert"&&cur){
     if(!certYear){var y=String(new Date().getFullYear());certYear=yearList().indexOf(y)>-1?y:yearList()[0]}
     renderYears();loadCertYears();loadCert();
   }
 }
 async function loadCertYears(){
-  try{var r=await api({action:"cert_years"});r.years.forEach(function(y){if(y.year!==certYear||!(y.year in certCounts))certCounts[y.year]=y.count});renderYears()}catch(e){}
+  try{var r=await api({action:"cert_years"});r.years.forEach(function(y){if(y.year!==certYear||!(y.year in certCounts))certCounts[y.year]=y.count});renderYears();renderHome()}catch(e){}
 }
 function renderYears(){
   var g=$("years");g.textContent="";var tot=0;
@@ -466,8 +553,10 @@ async function removeCert(d){
   if(!confirm("Hapus \""+d.nama+"\"?"))return;
   try{await capi({action:"delete",id:d.id});await loadCert();reloadLogs()}catch(e){$("cmsg").textContent="Gagal menghapus: "+e.message}
 }
-$("nt-dok").onclick=function(){showView("dok")};
-$("nt-cert").onclick=function(){showView("cert")};
+Array.prototype.forEach.call(document.querySelectorAll(".mi[data-v]"),function(b){b.onclick=function(){showView(b.getAttribute("data-v"))}});
+$("qa-up").onclick=function(){showView("dok");$("file").click()};
+$("qa-cert").onclick=function(){showView("cert")};
+$("qa-find").onclick=function(){showView("dok");setTimeout(function(){$("q").focus()},50)};
 $("cq").oninput=renderCert;$("cup").onclick=uploadCert;
 $("cfile").onchange=function(){var n=this.files.length;$("cfcount").textContent=n?n+" file dipilih. Nama diambil dari nama file.":"Bisa banyak file sekaligus. Nama diambil dari nama file."};
 var editing=null;
@@ -494,6 +583,48 @@ async function saveEdit(){
 $("esave").onclick=saveEdit;$("ecancel").onclick=closeEdit;
 $("emodal").onclick=function(e){if(e.target===$("emodal"))closeEdit()};
 $("enama").onkeydown=function(e){if(e.key==="Enter")saveEdit()};
+var MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function tint(ic,fn){
+  if(!ic.textContent)return;var e=ext(fn),c="#f59e0b";
+  if(e==="PDF")c="#e5484d";else if(/^(JPG|JPEG|PNG|GIF|WEBP|HEIC)$/.test(e))c="#2f9cf0";else if(/^(DOC|DOCX)$/.test(e))c="#4f6bed";else if(/^(XLS|XLSX|CSV)$/.test(e))c="#22a06b";
+  ic.style.color=c;ic.style.background="color-mix(in srgb,"+c+" 15%,transparent)";
+}
+function renderHome(){
+  var nc=Object.keys(certCounts).reduce(function(a,k){return a+(certCounts[k]||0)},0);
+  $("htotal").textContent=docs.length+nc;$("hsub").textContent=docs.length+" dokumen · "+nc+" sertifikat";
+  renderRecent();if(view==="home")renderChart();
+}
+function renderRecent(){
+  var l=$("recent");l.textContent="";
+  if(!docs.length){l.appendChild(el("div","empty","Belum ada dokumen."));return}
+  docs.slice(0,5).forEach(function(d){
+    var r=el("div","row"),ic=el("div","ic",ext(d.filename));tint(ic,d.filename);
+    var i=el("div","info");i.appendChild(el("div","nm",d.nama));i.appendChild(el("div","meta",d.filename+" · "+fmtSize(d.size||0)+" · "+fmtDT(d.t)));
+    var v=el("button","ghost","Lihat");v.onclick=function(){preview(d,v)};
+    var b=el("button","pri","Download");b.onclick=function(){download(d,b)};
+    r.appendChild(ic);r.appendChild(i);r.appendChild(v);r.appendChild(b);l.appendChild(r);
+  });
+}
+function renderChart(){
+  var c=$("chart");c.textContent="";var now=new Date(),ms=[],i;
+  for(i=11;i>=0;i--){var dd=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({y:dd.getFullYear(),m:dd.getMonth(),n:0})}
+  docs.forEach(function(x){var d=new Date(x.t);ms.forEach(function(k){if(k.y===d.getFullYear()&&k.m===d.getMonth())k.n++})});
+  var mx=Math.max.apply(null,ms.map(function(k){return k.n}).concat([1]));
+  var tip=el("div","tip");c.appendChild(tip);var bars=[];
+  ms.forEach(function(k){
+    var w=el("div","bw"),f=el("div","bf");f.style.height=Math.max(10,Math.round(k.n/mx*100))+"px";
+    w.appendChild(f);w.appendChild(el("div","bl",MON[k.m]));
+    var on=function(){
+      bars.forEach(function(x){x.classList.remove("on")});w.classList.add("on");
+      tip.textContent="";tip.appendChild(el("small",null,"Upload dokumen"));tip.appendChild(el("span",null,MON[k.m]+" "+k.y));tip.appendChild(el("b",null,k.n+" dokumen"));
+      var half=tip.offsetWidth/2,mid=w.offsetLeft+w.offsetWidth/2;
+      tip.style.left=Math.min(Math.max(mid,half),c.clientWidth-half)+"px";
+    };
+    w.onmouseenter=on;w.onclick=on;w._on=on;bars.push(w);c.appendChild(w);
+  });
+  $("crange").textContent=MON[ms[0].m]+" "+ms[0].y+" - "+MON[ms[11].m]+" "+ms[11].y;
+  bars[11]._on();
+}
 $("go").onclick=go;$("pin").onkeydown=function(e){if(e.key==="Enter")go()};
 $("mclose").onclick=closePreview;
 $("modal").onclick=function(e){if(e.target===$("modal"))closePreview()};
@@ -507,7 +638,7 @@ try{
   var ss=JSON.parse(sessionStorage.getItem("arsip-sess")||"null");
   if(ss&&ss.p&&USERS.some(function(x){return x.id===ss.u})){
     sel=ss.u;cur=ss.u;pw=ss.p;renderWho();open();
-    if(ss.v==="cert"){if(ss.y)certYear=ss.y;showView("cert")}
+    if(ss.v==="dok"||ss.v==="cert"){if(ss.y)certYear=ss.y;showView(ss.v)}
   }
 }catch(e){}
 })();
